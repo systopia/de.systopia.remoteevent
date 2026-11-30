@@ -591,6 +591,11 @@ msgstr "Eine Bestätigungsseite verwenden?"
 
 #: CRM/Remoteevent/Form/RegistrationConfig.php
 #: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Skip confirmation for forms without fields"
+msgstr "Überspringe Bestätigung für Formulare ohne Felder"
+
+#: CRM/Remoteevent/Form/RegistrationConfig.php
+#: managed/CustomGroup_event_remote_registration.mgd.php
 msgid "Disable native CiviCRM Online Registration"
 msgstr "CiviCRM Standard-Online-Anmeldung deaktivieren?"
 

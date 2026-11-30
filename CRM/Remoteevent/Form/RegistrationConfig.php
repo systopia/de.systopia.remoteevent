@@ -158,6 +158,11 @@ class CRM_Remoteevent_Form_RegistrationConfig extends CRM_Event_Form_ManageEvent
       E::ts('Use a confirmation screen?')
     );
     $this->add(
+      'checkbox',
+      'is_skip_confirm_for_forms_without_fields',
+      E::ts('Skip confirmation for forms without fields')
+    );
+    $this->add(
         'checkbox',
         'remote_disable_civicrm_registration',
         E::ts('Disable native CiviCRM Online Registration')
@@ -276,6 +281,7 @@ class CRM_Remoteevent_Form_RegistrationConfig extends CRM_Event_Form_ManageEvent
         'event_remote_registration.remote_use_custom_event_location' => 'remote_use_custom_event_location',
         'event_remote_registration.remote_registration_gtac' => 'remote_registration_gtac',
         'event_remote_registration.remote_registration_external_identifier' => 'remote_registration_external_identifier',
+        'event_remote_registration.is_skip_confirm_for_forms_without_fields' => 'is_skip_confirm_for_forms_without_fields',
         'event_remote_registration.remote_disable_civicrm_registration' => 'remote_disable_civicrm_registration',
         'event_remote_registration.remote_registration_suspended' => 'remote_registration_suspended',
         'event_remote_registration.require_user_account' => 'require_user_account',
@@ -402,6 +408,7 @@ class CRM_Remoteevent_Form_RegistrationConfig extends CRM_Event_Form_ManageEvent
       'event_remote_registration.remote_registration_enabled' => $values['remote_registration_enabled'] ?? 0,
       'event_remote_registration.remote_invitation_enabled' => $values['remote_invitation_enabled'] ?? 0,
       'event_remote_registration.remote_use_custom_event_location' => $values['remote_use_custom_event_location'] ?? 0,
+      'event_remote_registration.is_skip_confirm_for_forms_without_fields' => $values['is_skip_confirm_for_forms_without_fields'] ?? 0,
       'event_remote_registration.remote_disable_civicrm_registration' => $values['remote_disable_civicrm_registration'] ?? 0,
       'event_remote_registration.remote_registration_suspended' => $values['remote_registration_suspended'] ?? 0,
       'event_remote_registration.require_user_account' => $values['require_user_account'] ?? 0,

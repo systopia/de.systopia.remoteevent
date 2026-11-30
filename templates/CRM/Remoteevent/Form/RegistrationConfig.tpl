@@ -56,6 +56,11 @@
           <div class="content">{$form.is_confirm_enabled.html}</div>
           <div class="clear"></div>
         </div>
+        <div class="crm-section">
+          <div class="label">{$form.is_skip_confirm_for_forms_without_fields.label}</div>
+          <div class="content">{$form.is_skip_confirm_for_forms_without_fields.html}</div>
+          <div class="clear"></div>
+        </div>
       </div>
     </fieldset>
 
