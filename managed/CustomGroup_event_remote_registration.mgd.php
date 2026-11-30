@@ -82,7 +82,7 @@ return [
       'values' => [
         'custom_group_id.name' => 'event_remote_registration',
         'name' => 'remote_disable_civicrm_registration',
-        'label' => E::ts('Disable CiviCRM Online Registration?'),
+        'label' => E::ts('Disable native CiviCRM Online Registration'),
         'data_type' => 'Boolean',
         'html_type' => 'Radio',
         'is_searchable' => TRUE,
