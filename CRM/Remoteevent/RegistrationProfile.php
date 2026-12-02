@@ -547,10 +547,6 @@ abstract class CRM_Remoteevent_RegistrationProfile {
     else {
       $event['enabled_update_profiles'] = [];
     }
-
-    // also map remote_registration_enabled
-    $event['remote_registration_enabled'] = $event['event_remote_registration.remote_registration_enabled'];
-    unset($event['event_remote_registration.remote_registration_enabled']);
   }
 
   /**

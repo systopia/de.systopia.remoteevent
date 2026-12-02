@@ -355,6 +355,30 @@ return [
     ],
   ],
   [
+    'name' => 'CustomGroup_event_remote_registration_CustomField_is_skip_confirm_for_forms_without_fields',
+    'entity' => 'CustomField',
+    'cleanup' => 'unused',
+    'update' => 'unmodified',
+    'params' => [
+      'version' => 4,
+      'values' => [
+        'custom_group_id.name' => 'event_remote_registration',
+        'name' => 'is_skip_confirm_for_forms_without_fields',
+        'label' => E::ts('Skip confirmation for forms without fields'),
+        'data_type' => 'Boolean',
+        'html_type' => 'Radio',
+        'is_searchable' => FALSE,
+        'column_name' => 'is_skip_confirm_for_forms_without_fields',
+        'in_selector' => TRUE,
+        'is_active' => TRUE,
+      ],
+      'match' => [
+        'name',
+        'custom_group_id',
+      ],
+    ],
+  ],
+  [
     'name' => 'CustomGroup_event_remote_registration_CustomField_require_user_account',
     'entity' => 'CustomField',
     'cleanup' => 'unused',

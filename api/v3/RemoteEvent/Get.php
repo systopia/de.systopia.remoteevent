@@ -91,10 +91,16 @@ function civicrm_api3_remote_event_get($params) {
     foreach (CRM_Remoteevent_RemoteEvent::STRIP_FIELDS as $field_name) {
       unset($event[$field_name]);
     }
+
+    foreach ($event as $fieldName => $value) {
+      if (str_starts_with($fieldName, 'event_remote_registration.')) {
+        $event[substr($fieldName, 26)] = $value;
+      }
+    }
   }
 
   // add profile data
-  foreach ($event_list as $key => &$event) {
+  foreach ($event_list as &$event) {
     CRM_Remoteevent_RegistrationProfile::setProfileDataInEventData($event);
   }
 
