@@ -1382,6 +1382,34 @@ msgstr ""
 msgid "Remote Event Mailing List"
 msgstr ""
 
+#: managed/OptionGroup_remote_contact_roles.mgd.php
+msgid "RemoteEvent User"
+msgstr ""
+
+#: managed/OptionGroup_remote_contact_roles.mgd.php
+msgid "Contact is allowed to self-register for remote events"
+msgstr ""
+
+#: managed/OptionGroup_remote_contact_roles.mgd.php
+msgid "RemoteEvent Participant"
+msgstr ""
+
+#: managed/OptionGroup_remote_contact_roles.mgd.php
+msgid "Contact is registered to a remote event"
+msgstr ""
+
+#: managed/OptionGroup_remote_contact_roles.mgd.php
+msgid "RemoteEvent Coordinator"
+msgstr ""
+
+#: managed/OptionGroup_remote_contact_roles.mgd.php
+msgid "Contact is a remote event coordinator"
+msgstr ""
+
+#: managed/OptionGroup_remote_contact_roles.mgd.php
+msgid "RemoteEvent Participant Coordinator"
+msgstr ""
+
 #: managed/OptionGroup_remote_registration_profiles.mgd.php
 msgid "Remote Registration Profiles"
 msgstr ""
@@ -1496,34 +1524,6 @@ msgstr ""
 
 #: managed/ParticipantStatusType_Invited.mgd.php
 msgid "Invited"
-msgstr ""
-
-#: managed/RemoteContactRoles.php
-msgid "RemoteEvent User"
-msgstr ""
-
-#: managed/RemoteContactRoles.php
-msgid "Contact is allowed to self-register for remote events"
-msgstr ""
-
-#: managed/RemoteContactRoles.php
-msgid "RemoteEvent Participant"
-msgstr ""
-
-#: managed/RemoteContactRoles.php
-msgid "Contact is registered to a remote event"
-msgstr ""
-
-#: managed/RemoteContactRoles.php
-msgid "RemoteEvent Coordinator"
-msgstr ""
-
-#: managed/RemoteContactRoles.php
-msgid "Contact is a remote event coordinator"
-msgstr ""
-
-#: managed/RemoteContactRoles.php
-msgid "RemoteEvent Participant Coordinator"
 msgstr ""
 
 #: remoteevent.php
