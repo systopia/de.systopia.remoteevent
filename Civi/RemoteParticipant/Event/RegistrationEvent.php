@@ -17,6 +17,8 @@ declare(strict_types = 1);
 
 namespace Civi\RemoteParticipant\Event;
 
+use Civi\RemoteParticipant\Event\Util\PriceFieldUtil;
+
 /**
  * Class ValidateEvent
  *
@@ -51,6 +53,11 @@ class RegistrationEvent extends ChangingEvent {
    * @see $additional_contacts_data
    */
   protected array $additional_participants_data = [];
+
+  /**
+   * @phpstan-var array<string, mixed>
+   */
+  protected array $order_data = [];
 
   /**
    * {@inheritDoc}
@@ -128,10 +135,24 @@ class RegistrationEvent extends ChangingEvent {
   }
 
   /**
+   * @phpstan-return array<string, mixed>
+   */
+  public function getOrderData(): array {
+    return $this->order_data;
+  }
+
+  /**
    * @phpstan-param array<array<string, mixed>> $additional_participants_data
    */
   public function setAdditionalParticipantsData(array $additional_participants_data): void {
     $this->additional_participants_data = $additional_participants_data;
+  }
+
+  /**
+   * @phpstan-param array<string, mixed> $order_data
+   */
+  public function setOrderData(array $order_data): void {
+    $this->order_data = $order_data;
   }
 
   /**
@@ -176,6 +197,63 @@ class RegistrationEvent extends ChangingEvent {
    */
   public function getSubmittedValue($value_name) {
     return $this->submission[$value_name] ?? NULL;
+  }
+
+  /**
+   * @phpstan-return list<array{
+   *   participant_id: mixed,
+   *   price_field_id: int,
+   *   price_field_name: string,
+   *   price_field_value_id: int|null,
+   *   qty: int,
+   * }>
+   * @throws \CRM_Core_Exception
+   */
+  public function getPriceFieldValues(): array {
+    $values = [];
+
+    $event = $this->getEvent();
+    if (NULL === $event || !(bool) ($event['is_monetary'] ?? FALSE)) {
+      return $values;
+    }
+
+    $priceFields = PriceFieldUtil::getPriceFields($event);
+
+    /**
+     * @var array<int, array<string, mixed>> $participants
+     *   An array of participants to be registered, indexed by number of additional participant;
+     *   0 for the initial participant.
+     */
+    $participants = [
+      0 => ['id' => $this->getParticipantID()],
+    ] + $this->getAdditionalParticipantsData();
+
+    foreach ($participants as $participantNo => $participant) {
+      foreach ($priceFields as $priceField) {
+        $fieldName = ($participantNo > 0 ? "additional_{$participantNo}_" : '')
+          . "price_{$priceField['price_field.name']}";
+        $participantId = $participant['id'];
+        // The submitted value is either the selected price option (price field value ID) or the quantity of a specific
+        // price field value.
+        $value = $this->submission[$fieldName] ?? NULL;
+        if (is_numeric($value)) {
+          // phpcs:disable Drupal.Arrays.Array.ArrayIndentation
+          $values[] = [
+            'participant_id' => $participantId,
+            'price_field_id' => $priceField['price_field.id'],
+            'price_field_name' => $priceField['price_field.name'],
+            // If the price field has a single price field value, its ID is part of the price field metadata.
+            'price_field_value_id' => $priceField['price_field.is_enter_qty']
+              ? $priceField['price_field_value.id']
+              : (int) $value,
+            'qty' => $priceField['price_field.is_enter_qty'] ? (int) $value : 1,
+          ];
+          // phpcs:enable
+        }
+      }
+    }
+
+    return $values;
   }
 
 }

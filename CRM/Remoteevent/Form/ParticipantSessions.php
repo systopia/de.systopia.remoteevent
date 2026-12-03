@@ -65,7 +65,7 @@ class CRM_Remoteevent_Form_ParticipantSessions extends CRM_Core_Form {
     // load days
     $event_days = CRM_Remoteevent_Form_EventSessions::getEventDays($this->event);
     $this->assign('event_days', $event_days);
-    $this->assign('is_single_day', $event_days == 1);
+    $this->assign('is_single_day', count($event_days) === 1);
 
     // load slots
     $slots = CRM_Remoteevent_Form_EventSessions::getSlots();
