@@ -1261,12 +1261,6 @@ parameters:
 			path: CRM/Remoteevent/Form/ParticipantSessions.php
 
 		-
-			message: '#^Comparison operation "\=\=" between array and 1 results in an error\.$#'
-			identifier: equal.invalid
-			count: 1
-			path: CRM/Remoteevent/Form/ParticipantSessions.php
-
-		-
 			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
 			identifier: empty.notAllowed
 			count: 6
