@@ -162,9 +162,11 @@ class CRM_Remoteevent_RegistrationTest extends CRM_Remoteevent_TestBase {
     $priceFields = $this->addPriceFields((int) $event['id']);
 
     $contact = $this->createContact();
-    $fields = $this->traitCallAPISuccess('RemoteParticipant', 'get_form', [
+    /** @phpstan-var array{values: array<string, array{options?: array<int, string>}>} $result */
+    $result = $this->traitCallAPISuccess('RemoteParticipant', 'get_form', [
       'event_id' => $event['id'],
-    ])['values'];
+    ]);
+    $fields = $result['values'];
     $priceFieldOneValue = isset($fields['price_' . $priceFields[0]['name']]['options'])
         // First option
         ? key($fields['price_' . $priceFields[0]['name']]['options'])
@@ -187,6 +189,7 @@ class CRM_Remoteevent_RegistrationTest extends CRM_Remoteevent_TestBase {
 
     $this->assertAPISuccess($registration, 'Registration with price fields failed');
 
+    /** @phpstan-var list<array<string, mixed>> $lineItems */
     $lineItems = \Civi\Api4\LineItem::get(TRUE)
       ->addSelect('participant.contact_id', 'price_field_id', 'price_field_value_id', 'qty')
       ->addJoin('Participant AS participant', 'INNER', ['participant.id', '=', 'entity_id'])

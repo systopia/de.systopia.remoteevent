@@ -19,22 +19,40 @@ declare(strict_types = 1);
 
 namespace Civi\RemoteParticipant\Event\Util;
 
+use Civi\Api4\Event;
 use Civi\Api4\PriceFieldValue;
 
+/**
+ * @phpstan-type priceFieldT array{
+ *   'price_field.id': int,
+ *   'price_field.name': string,
+ *   'price_field.label': string,
+ *   'price_field.html_type': string,
+ *   'price_field.is_enter_qty': bool,
+ *   'price_field.is_required': bool,
+ *   'price_field.is_display_amounts': bool,
+ *   'price_field.weight': int,
+ *   'price_field.help_pre': string|null,
+ *   'price_field.help_post': string|null,
+ *   'price_field_value.id': int|null,
+ *   'price_field_value.max_value': int|null,
+ * }
+ */
 class PriceFieldUtil {
 
   /**
-   * @phpstan-var array<int, array<string, mixed>>
+   * @phpstan-var array<int, array<int, array<string, mixed>>>
    */
   public static array $priceFieldValues = [];
 
   /**
-   * @phpstan-param array{id: int} $event
+   * @phpstan-param array<string, mixed> $event
    *
-   * @phpstan-return array<int, array<string, string|int>>
+   * @phpstan-return array<int, priceFieldT>
    */
   public static function getPriceFields(array $event): array {
-    return \Civi\Api4\Event::get(FALSE)
+    /** @phpstan-var array<int, priceFieldT> $priceFields */
+    $priceFields = Event::get(FALSE)
       ->addSelect(
         'price_field.*',
         'price_field_value.id',
@@ -68,32 +86,35 @@ class PriceFieldUtil {
       ->execute()
       ->indexBy('price_field.id')
       ->getArrayCopy();
+
+    return $priceFields;
   }
 
   /**
    * @phpstan-return array<int, array<string, mixed>>
    */
   public static function getPriceFieldValues(int $priceFieldId): array {
-    return self::$priceFieldValues[$priceFieldId] ??= PriceFieldValue::get(FALSE)
-      ->addWhere('price_field_id', '=', $priceFieldId)
-      ->execute()
-      ->indexBy('id')
-      ->getArrayCopy();
+    if (!isset(self::$priceFieldValues[$priceFieldId])) {
+      /** @phpstan-var array<int, array<string, mixed>> $values */
+      $values = PriceFieldValue::get(FALSE)
+        ->addWhere('price_field_id', '=', $priceFieldId)
+        ->execute()
+        ->indexBy('id')
+        ->getArrayCopy();
+      self::$priceFieldValues[$priceFieldId] = $values;
+    }
+
+    return self::$priceFieldValues[$priceFieldId];
   }
 
   /**
-   * @phpstan-param array{
-   *   id: int,
-   *   currency: string,
-   *   fee_label: string,
-   *   is_monetary: int,
-   * } $event
+   * @phpstan-param array<string, mixed> $event
    */
   public static function hasRequiredPriceFields(array $event): bool {
     return in_array(
       TRUE,
       array_column(PriceFieldUtil::getPriceFields($event), 'price_field.is_required'),
-      FALSE
+      TRUE
     );
   }
 

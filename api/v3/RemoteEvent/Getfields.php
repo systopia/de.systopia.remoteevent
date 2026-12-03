@@ -52,6 +52,7 @@ function civicrm_api3_remote_event_getfields_spawn($params) {
 
   // use API sanitation / labelling
   CRM_Remotetools_CustomData::labelCustomFields($fields);
+  /** @phpstan-var array<string, array<string, mixed>> $fields */
   foreach ($fields as $name => &$field) {
     $field['name'] = $name;
   }

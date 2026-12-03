@@ -24,9 +24,7 @@ use CRM_Remoteevent_Localisation;
 class PaymentMethodUtil {
 
   /**
-   * @phpstan-param array{
-   *   is_pay_later: bool|int,
-   * } $event
+   * @phpstan-param array<string, mixed> $event
    *
    * @phpstan-return array<string, string>
    */
@@ -34,8 +32,9 @@ class PaymentMethodUtil {
     $l10n = CRM_Remoteevent_Localisation::getLocalisation($locale);
     $paymentMethods = [];
 
-    if ((bool) $event['is_pay_later']) {
-      $paymentMethods['pay_later'] = $event['pay_later_text'] ?? $l10n->ts('Pay Later');
+    if ((bool) ($event['is_pay_later'] ?? FALSE)) {
+      $payLaterText = $event['pay_later_text'] ?? NULL;
+      $paymentMethods['pay_later'] = is_string($payLaterText) ? $payLaterText : $l10n->ts('Pay Later');
     }
 
     if (self::civiSepaEnabled()) {
@@ -48,6 +47,11 @@ class PaymentMethodUtil {
     return $paymentMethods;
   }
 
+  /**
+   * @phpstan-param array<string, mixed> $event
+   *
+   * @phpstan-return array<string, array<string, mixed>>
+   */
   public static function getPaymentMethodFields(array $event, string $paymentMethod, ?string $locale = NULL): array {
     $l10n = CRM_Remoteevent_Localisation::getLocalisation($locale);
     $fields = [];

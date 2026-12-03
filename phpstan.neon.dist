@@ -34,6 +34,7 @@ parameters:
 		- ../de.systopia.eventmessages/Civi/EventMessages
 		- ../de.systopia.xcm/CRM
 		- ../action-provider/Civi
+		- ../org.project60.sepa/CRM/Sepa/DAO
 		- ../org.project60.sepa/CRM/Sepa/Logic
 		- ../org.project60.sepa/Civi/Api4
 	bootstrapFiles:
@@ -52,7 +53,7 @@ parameters:
 			- civiExit
 			- redirect
 		CRM_Queue_Runner:
-		  - runAllViaWeb
+			- runAllViaWeb
 	checkTooWideReturnTypesInProtectedAndPublicMethods: true
 	checkUninitializedProperties: true
 	checkMissingCallableSignature: true

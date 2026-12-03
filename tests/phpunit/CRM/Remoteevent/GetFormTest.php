@@ -118,9 +118,12 @@ class CRM_Remoteevent_GetFormTest extends CRM_Remoteevent_TestBase {
     $event = $this->createRemoteEvent([]);
     $priceFields = $this->addPriceFields((int) $event['id']);
 
-    $fields = $this->traitCallAPISuccess('RemoteParticipant', 'get_form', [
+    $result = $this->traitCallAPISuccess('RemoteParticipant', 'get_form', [
       'event_id' => $event['id'],
-    ])['values'];
+    ]);
+    self::assertIsArray($result);
+    $fields = $result['values'];
+    self::assertIsArray($fields);
 
     $this->assertGetFormPriceFields($fields, $priceFields);
   }

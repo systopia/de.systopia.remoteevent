@@ -200,21 +200,27 @@ class RegistrationEvent extends ChangingEvent {
   }
 
   /**
-   * @phpstan-return array<string, mixed>
+   * @phpstan-return list<array{
+   *   participant_id: mixed,
+   *   price_field_id: int,
+   *   price_field_name: string,
+   *   price_field_value_id: int|null,
+   *   qty: int,
+   * }>
    * @throws \CRM_Core_Exception
    */
   public function getPriceFieldValues(): array {
     $values = [];
 
     $event = $this->getEvent();
-    if (!(bool) $event['is_monetary']) {
+    if (NULL === $event || !(bool) ($event['is_monetary'] ?? FALSE)) {
       return $values;
     }
 
     $priceFields = PriceFieldUtil::getPriceFields($event);
 
     /**
-     * @var $participants
+     * @var array<int, array<string, mixed>> $participants
      *   An array of participants to be registered, indexed by number of additional participant;
      *   0 for the initial participant.
      */
@@ -237,10 +243,10 @@ class RegistrationEvent extends ChangingEvent {
             'price_field_id' => $priceField['price_field.id'],
             'price_field_name' => $priceField['price_field.name'],
             // If the price field has a single price field value, its ID is part of the price field metadata.
-            'price_field_value_id' => (bool) $priceField['price_field.is_enter_qty']
+            'price_field_value_id' => $priceField['price_field.is_enter_qty']
               ? $priceField['price_field_value.id']
-              : $value,
-            'qty' => (bool) $priceField['price_field.is_enter_qty'] ? $value : 1,
+              : (int) $value,
+            'qty' => $priceField['price_field.is_enter_qty'] ? (int) $value : 1,
           ];
           // phpcs:enable
         }

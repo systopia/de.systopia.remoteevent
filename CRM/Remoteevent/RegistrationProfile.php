@@ -20,6 +20,7 @@ use Civi\RemoteParticipant\Event\Util\ParticipantFormEventUtil;
 use CRM_Remoteevent_ExtensionUtil as E;
 
 use Civi\Api4\Participant;
+use Civi\Api4\PriceFieldValue;
 use Civi\RemoteParticipant\Event\GetParticipantFormEventBase as GetParticipantFormEventBase;
 use Civi\RemoteEvent\Event\RegistrationProfileListEvent;
 use Civi\RemoteParticipant\Event\ValidateEvent;
@@ -27,6 +28,8 @@ use Civi\RemoteParticipant\Event\Util\PriceFieldUtil;
 
 /**
  * Abstract base to all registration profile implementations
+ *
+ * @phpstan-import-type priceFieldT from \Civi\RemoteParticipant\Event\Util\PriceFieldUtil
  */
 // phpcs:ignore Generic.NamingConventions.AbstractClassNamePrefix.Missing
 abstract class CRM_Remoteevent_RegistrationProfile {
@@ -106,12 +109,7 @@ abstract class CRM_Remoteevent_RegistrationProfile {
   abstract public function getFields($locale = NULL);
 
   /**
-   * @phpstan-param array{
-   *   id: int,
-   *   currency: string,
-   *   fee_label: string,
-   *   is_monetary: int,
-   * } $event
+   * @phpstan-param array<string, mixed> $event
    *
    * @param string|null $locale
    *
@@ -124,6 +122,7 @@ abstract class CRM_Remoteevent_RegistrationProfile {
     if (!(bool) $event['is_monetary']) {
       return $fields;
     }
+    $currency = is_string($event['currency']) ? $event['currency'] : NULL;
 
     $priceFields = PriceFieldUtil::getPriceFields($event);
     if (count($priceFields) === 0) {
@@ -143,11 +142,13 @@ abstract class CRM_Remoteevent_RegistrationProfile {
     foreach ($priceFields as $priceField) {
       $maxWeight = max($maxWeight, $priceField['price_field.weight']);
 
-      $priceFieldValues = \Civi\Api4\PriceFieldValue::get(FALSE)
+      /** @phpstan-var array<int, array{id: int, label: string, amount: float|string}> $priceFieldValues */
+      $priceFieldValues = PriceFieldValue::get(FALSE)
         ->addSelect('id', 'label', 'amount')
         ->addWhere('price_field_id', '=', $priceField['price_field.id'])
         ->execute()
-        ->indexBy('id');
+        ->indexBy('id')
+        ->getArrayCopy();
       $field = [
         // TODO: Validate types.
         'type' => $priceField['price_field.html_type'],
@@ -158,35 +159,20 @@ abstract class CRM_Remoteevent_RegistrationProfile {
         'required' => (bool) $priceField['price_field.is_required'],
         'parent' => 'price',
       ];
-      if ((bool) $priceField['price_field.is_enter_qty']) {
+      if ($priceField['price_field.is_enter_qty']) {
         // Append price per unit.
-        $field['label'] .= sprintf(
-          ' (%s)',
-          CRM_Utils_Money::format(
-            $priceFieldValues->first()['amount'],
-            $event['currency']
-          )
-        );
+        $firstValue = reset($priceFieldValues);
+        if (FALSE !== $firstValue) {
+          $field['label'] .= sprintf(' (%s)', CRM_Utils_Money::format((float) $firstValue['amount'], $currency));
+        }
       }
       else {
-        $field['options'] = $priceFieldValues->column('label');
-
         // Append price field value amounts in option labels.
-        if ((bool) $priceField['price_field.is_display_amounts']) {
-          array_walk(
-            $field['options'],
-            function(&$label, $id, $context) {
-              $label .= sprintf(
-                ' (%s)',
-                CRM_Utils_Money::format(
-                  $context['priceFieldValues'][$id]['amount'],
-                  $context['event']['currency']
-                )
-              );
-            },
-            ['priceFieldValues' => $priceFieldValues, 'event' => $event]
-          );
-        }
+        $field['options'] = self::getPriceOptionLabels(
+          $priceFieldValues,
+          $priceField['price_field.is_display_amounts'],
+          $currency
+        );
       }
 
       // Add prefixed help text.
@@ -211,15 +197,31 @@ abstract class CRM_Remoteevent_RegistrationProfile {
   }
 
   /**
-   * @phpstan-param array{
-   *    id: int,
-   *    currency: string,
-   *    fee_label: string,
-   *    is_monetary: int,
-   *    payment_processor?: int|string|array,
-   *    is_pay_later: bool|int,
-   *    pay_later_text?: string,
-   *  } $event
+   * @phpstan-param array<int, array{id: int, label: string, amount: float|string}> $priceFieldValues
+   *
+   * @phpstan-return array<int, string>
+   */
+  private static function getPriceOptionLabels(
+    array $priceFieldValues,
+    bool $displayAmounts,
+    ?string $currency
+  ): array {
+    $labels = [];
+    foreach ($priceFieldValues as $id => $priceFieldValue) {
+      $labels[$id] = $displayAmounts
+        ? sprintf(
+          '%s (%s)',
+          $priceFieldValue['label'],
+          CRM_Utils_Money::format((float) $priceFieldValue['amount'], $currency)
+        )
+        : $priceFieldValue['label'];
+    }
+
+    return $labels;
+  }
+
+  /**
+   * @phpstan-param array<string, mixed> $event
    *
    * @param int $maxWeight
    *   The maximum weight of price fields, so that the payment fieldset can be positioned as the last element.
@@ -273,18 +275,25 @@ abstract class CRM_Remoteevent_RegistrationProfile {
     return $mapping[$htmlType] ?? '';
   }
 
-  public static function getAdditionalParticipantsFields(array $event,
+  /**
+   * @phpstan-param array<string, mixed>|null $event
+   *
+   * @phpstan-return array<string, array<string, mixed>>
+   */
+  public static function getAdditionalParticipantsFields(?array $event,
     ?int $maxParticipants = NULL,
     ?string $locale = NULL
   ): array {
     $fields = [];
-    if (!empty($event['is_multiple_registrations'])) {
+    if (NULL !== $event && !empty($event['is_multiple_registrations'])) {
       $maxParticipants = min(
       $maxParticipants ?? $event['max_additional_participants'],
       $event['max_additional_participants']
       );
+      $additional_participants_profile_name =
+        $event['event_remote_registration.remote_registration_additional_participants_profile'] ?? NULL;
       $additional_participants_profile = CRM_Remoteevent_RegistrationProfile::getRegistrationProfile(
-        $event['event_remote_registration.remote_registration_additional_participants_profile']
+        is_string($additional_participants_profile_name) ? $additional_participants_profile_name : ''
       );
       $additional_fields = $additional_participants_profile->getFields($locale);
       $additional_fields += self::getProfilePriceFields($event, $locale);
@@ -387,20 +396,23 @@ abstract class CRM_Remoteevent_RegistrationProfile {
     $event = $validationEvent->getEvent();
     $l10n = $validationEvent->getLocalisation();
     $additionalParticipantsCount = $validationEvent->getAdditionalParticipantsCount();
+    $maxParticipants = $event['max_participants'] ?? NULL;
+    $maxParticipants = is_numeric($maxParticipants) ? (int) $maxParticipants : 0;
 
     if (
-      !empty($event['max_participants'])
+      NULL !== $event
+      && $maxParticipants > 0
       && ($excessParticipants =
         CRM_Remoteevent_Registration::getRegistrationCount($event['id'])
         + $validationEvent->getRequestedParticipantCount($additionalParticipantsCount)
-        - $event['max_participants'])
+        - $maxParticipants)
       > 0
     ) {
       if (
-        !empty($event['has_waitlist'])
+        (bool) ($event['has_waitlist'] ?? FALSE)
         && (
           $additionalParticipantsCount === 0
-          || !empty($event['event_remote_registration.remote_registration_additional_participants_waitlist'])
+          || (bool) ($event['event_remote_registration.remote_registration_additional_participants_waitlist'] ?? FALSE)
         )
       ) {
         $validationEvent->addWarning(
@@ -430,7 +442,7 @@ abstract class CRM_Remoteevent_RegistrationProfile {
     foreach ($fields as $field_name => $field_spec) {
       $value = $data[$field_name] ?? NULL;
       if (
-        !empty($field_spec['required']) && ($value === NULL || $value === '')
+        (bool) ($field_spec['required'] ?? FALSE) && ($value === NULL || $value === '')
         // Files are always optional on update.
         && ('File' !== $field_spec['type'] || 'update' !== $validationEvent->getContext())
       ) {
@@ -457,11 +469,12 @@ abstract class CRM_Remoteevent_RegistrationProfile {
           }
         }
       }
-      else {
-        if (!$this->validateFieldValue($field_spec, $value)) {
+      elseif (NULL === $value || is_scalar($value)) {
+        $stringValue = NULL === $value ? NULL : (string) $value;
+        if (!$this->validateFieldValue($field_spec, $stringValue)) {
           $validationEvent->addValidationError($field_name, $l10n->ts('Invalid value'));
         }
-        if (!$this->validateFieldLength($field_spec, $value)) {
+        if (!$this->validateFieldLength($field_spec, $stringValue ?? '')) {
           $validationEvent->addValidationError($field_name, $l10n->ts('Value too long'));
         }
       }
@@ -473,11 +486,12 @@ abstract class CRM_Remoteevent_RegistrationProfile {
    */
   // phpcs:disable Generic.Metrics.CyclomaticComplexity.TooHigh
   protected function validatePriceFields(ValidateEvent $validationEvent): void {
-    /** @phpstan-var array<string, mixed> $event*/
     $event = $validationEvent->getEvent();
-    if (!(bool) $event['is_monetary']) {
+    if (NULL === $event || !(bool) ($event['is_monetary'] ?? FALSE)) {
       return;
     }
+    $eventId = is_numeric($event['id'] ?? NULL) ? (int) $event['id'] : 0;
+    $requestedCount = [];
     /* @phpstan-var array<string, mixed> $submission*/
     $submission = $validationEvent->getSubmission();
     $l10n = $validationEvent->getLocalisation();
@@ -489,15 +503,18 @@ abstract class CRM_Remoteevent_RegistrationProfile {
     ) as $fieldName => $priceFieldId) {
       $priceField = $priceFields[$priceFieldId];
       $priceFieldValues = PriceFieldUtil::getPriceFieldValues($priceField['price_field.id']);
+      $submittedValue = $submission[$fieldName] ?? NULL;
+      $submittedNumber = is_numeric($submittedValue) ? (int) $submittedValue : NULL;
+      $isSubmitted = !in_array($submittedValue, [NULL, FALSE, 0, 0.0, '', '0', []], TRUE);
       $priceFieldValueId = $priceField['price_field.is_enter_qty']
         ? array_key_first($priceFieldValues)
-        : (int) $submission[$fieldName];
+        : $submittedNumber;
 
       // Validate quantity being numeric.
       if (
         $priceField['price_field.is_enter_qty']
-        && !empty($submission[$fieldName])
-        && !is_numeric($submission[$fieldName])
+        && $isSubmitted
+        && NULL === $submittedNumber
       ) {
         $validationEvent->addValidationError($fieldName, $l10n->ts('Quantity must be numeric'));
       }
@@ -505,22 +522,22 @@ abstract class CRM_Remoteevent_RegistrationProfile {
       // Validate price field value being a valid option.
       if (
         !$priceField['price_field.is_enter_qty']
-        && !empty($submission[$fieldName])
+        && $isSubmitted
         && (
-          !is_numeric($submission[$fieldName])
-          || !array_key_exists((int) $submission[$fieldName], $priceFieldValues)
+          NULL === $submittedNumber
+          || !array_key_exists($submittedNumber, $priceFieldValues)
         )
       ) {
         $validationEvent->addValidationError($fieldName, $l10n->ts('Invalid value'));
       }
 
       // Validate availability of price options.
-      if (isset($priceFieldValues[$priceFieldValueId]['max_value'])) {
+      if (NULL !== $priceFieldValueId && isset($priceFieldValues[$priceFieldValueId]['max_value'])) {
         $requestedCount[$priceFieldValueId] ??= 0;
         $requestedCount[$priceFieldValueId] += $priceField['price_field.is_enter_qty']
-          ? (int) $submission[$fieldName]
+          ? ($submittedNumber ?? 0)
           : 1;
-        $currentCount = \CRM_Event_BAO_Participant::priceSetOptionsCount($event['id'])[$priceFieldValueId] ?? 0;
+        $currentCount = \CRM_Event_BAO_Participant::priceSetOptionsCount($eventId)[$priceFieldValueId] ?? 0;
         if ($currentCount + $requestedCount[$priceFieldValueId] > $priceFieldValues[$priceFieldValueId]['max_value']) {
           $validationEvent->addValidationError($fieldName, $l10n->ts('Maximum number of price option exceeded'));
         }
@@ -530,23 +547,23 @@ abstract class CRM_Remoteevent_RegistrationProfile {
 
   protected function validatePaymentFields(ValidateEvent $validationEvent): void {
     $event = $validationEvent->getEvent();
-    if (!(bool) $event['is_monetary']) {
+    if (NULL === $event || !(bool) ($event['is_monetary'] ?? FALSE)) {
       return;
     }
     $submission = $validationEvent->getSubmission();
     $l10n = $validationEvent->getLocalisation();
 
-    switch ($submission['payment_method']) {
+    switch ($submission['payment_method'] ?? NULL) {
       case 'pay_later':
         break;
 
       case 'sepa':
-        $error = CRM_Sepa_Logic_Verification::verifyIBAN($submission['payment_method_sepa_iban']);
-        if (NULL !== $error) {
+        $iban = $submission['payment_method_sepa_iban'] ?? NULL;
+        if (!is_string($iban) || NULL !== CRM_Sepa_Logic_Verification::verifyIBAN($iban)) {
           $validationEvent->addValidationError('payment_method_sepa_iban', $l10n->ts('Invalid IBAN'));
         }
-        $error = CRM_Sepa_Logic_Verification::verifyBIC($submission['payment_method_sepa_bic']);
-        if (NULL !== $error) {
+        $bic = $submission['payment_method_sepa_bic'] ?? NULL;
+        if (!is_string($bic) || NULL !== CRM_Sepa_Logic_Verification::verifyBIC($bic)) {
           $validationEvent->addValidationError('payment_method_sepa_bic', $l10n->ts('Invalid BIC'));
         }
         break;
@@ -554,6 +571,8 @@ abstract class CRM_Remoteevent_RegistrationProfile {
   }
 
   /**
+   * @phpstan-param array<int, priceFieldT> $priceFields
+   *
    * @phpstan-return array<string, int>
    *   Mapping of submission field name => price field ID
    */
@@ -689,12 +708,7 @@ abstract class CRM_Remoteevent_RegistrationProfile {
     $profile = self::getProfile($get_form_results);
 
     /**
-     * @phpstan-var array{
-     *   id: int,
-     *   currency: string,
-     *   fee_label: string,
-     *   is_monetary: int,
-     * } $event
+     * @phpstan-var array<string, mixed> $event
      */
     $event = $get_form_results->getEvent();
 
@@ -704,10 +718,17 @@ abstract class CRM_Remoteevent_RegistrationProfile {
     if ('create' === $get_form_results->getContext()) {
       $profilePriceFields = self::getProfilePriceFields($event, $locale);
       $fields += $profilePriceFields;
+      $maxWeight = 0;
+      foreach ($profilePriceFields as $profilePriceField) {
+        $weight = $profilePriceField['weight'] ?? NULL;
+        if (is_int($weight)) {
+          $maxWeight = max($maxWeight, $weight);
+        }
+      }
       $fields += self::getPaymentMethodsFields(
         $event,
         $locale,
-        max(array_column($profilePriceFields, 'weight') + [0]),
+        $maxWeight,
         PriceFieldUtil::hasRequiredPriceFields($event)
       );
       $fields += self::getAdditionalParticipantsFields($event, NULL, $locale);

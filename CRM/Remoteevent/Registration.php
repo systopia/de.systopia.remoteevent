@@ -15,7 +15,10 @@
 
 declare(strict_types = 1);
 
+use Civi\Api4\OptionValue;
+use Civi\Api4\Order;
 use Civi\Api4\Participant;
+use Civi\Api4\SepaMandate;
 use Civi\RemoteParticipant\Event\RegistrationEvent;
 use Civi\RemoteParticipant\Event\UpdateParticipantEvent;
 use CRM_Remoteevent_ExtensionUtil as E;
@@ -786,7 +789,11 @@ class CRM_Remoteevent_Registration {
     $registration->setParticipant($participant);
 
     // invalidate caches
-    self::invalidateRegistrationCache($participant_data['contact_id'], $participant_data['event_id']);
+    $contact_id = $participant_data['contact_id'] ?? NULL;
+    $event_id = $participant_data['event_id'] ?? NULL;
+    if (is_numeric($contact_id) && is_numeric($event_id)) {
+      self::invalidateRegistrationCache((int) $contact_id, (int) $event_id);
+    }
     CRM_Remoteevent_RemoteEvent::invalidateRemoteEvent($registration->getEventID());
   }
 
@@ -851,15 +858,21 @@ class CRM_Remoteevent_Registration {
 
   public static function createOrder(RegistrationEvent $registration): void {
     $event = $registration->getEvent();
-    if ((bool) $event['is_monetary']) {
-      $order = \Civi\Api4\Order::create(FALSE)
+    if (NULL !== $event && (bool) ($event['is_monetary'] ?? FALSE)) {
+      $paymentMethod = $registration->getSubmittedValue('payment_method');
+      $paymentInstrumentId = is_string($paymentMethod)
+        ? static::getPaymentInstrumentForPaymentMethod($paymentMethod, $event)
+        : NULL;
+      if (NULL === $paymentInstrumentId) {
+        $registration->addError(E::ts('Could not determine the payment instrument for the selected payment method.'));
+        return;
+      }
+      $financialTypeId = $event['financial_type_id'] ?? NULL;
+      $order = Order::create(FALSE)
         ->setContributionValues([
           'contact_id' => $registration->getContactID(),
-          'financial_type_id' => (int) $event['financial_type_id'],
-          'payment_instrument_id' => static::getPaymentInstrumentForPaymentMethod(
-            $registration->getSubmittedValue('payment_method'),
-            $event
-          ),
+          'financial_type_id' => is_numeric($financialTypeId) ? (int) $financialTypeId : NULL,
+          'payment_instrument_id' => $paymentInstrumentId,
         ]);
       foreach ($registration->getPriceFieldValues() as $value) {
         $order->addLineItem([
@@ -883,33 +896,35 @@ class CRM_Remoteevent_Registration {
   }
 
   /**
-   * @phpstan-param array{
-   *   id: int,
-   *   currency: string,
-   *   fee_label: string,
-   *   is_monetary: int,
-   * } $event
+   * @phpstan-param array<string, mixed> $event
    */
-  public static function getPaymentInstrumentForPaymentMethod(string $paymentMethod, array $event): int {
+  public static function getPaymentInstrumentForPaymentMethod(string $paymentMethod, array $event): ?int {
     switch ($paymentMethod) {
       case 'pay_later':
         // TODO: Make payment method for "Pay later" configurable per event.
-        return (int) \Civi\Api4\OptionValue::get(FALSE)
+        $value = OptionValue::get(FALSE)
           ->addSelect('value')
           ->addWhere('option_group_id.name', '=', 'payment_instrument')
           ->addWhere('name', '=', 'EFT')
-          ->execute()['value'];
+          ->execute()
+          ->first()['value'] ?? NULL;
+
+        return is_numeric($value) ? (int) $value : NULL;
 
       case 'sepa':
         // Use OOFF payment instrument from creditor.
         // TODO: Make creditor configurable per event.
-        return (int) \CRM_Sepa_Logic_Settings::defaultCreditor()->pi_ooff;
+        $creditor = \CRM_Sepa_Logic_Settings::defaultCreditor();
+
+        return NULL === $creditor || !is_numeric($creditor->pi_ooff) ? NULL : (int) $creditor->pi_ooff;
     }
+
+    return NULL;
   }
 
   public static function createPayment(RegistrationEvent $registration): void {
     $event = $registration->getEvent();
-    if ((bool) $event['is_monetary']) {
+    if (NULL !== $event && (bool) ($event['is_monetary'] ?? FALSE)) {
       $order = $registration->getOrderData();
 
       switch ($registration->getSubmittedValue('payment_method')) {
@@ -918,7 +933,7 @@ class CRM_Remoteevent_Registration {
           break;
 
         case 'sepa':
-          $mandate = \Civi\Api4\SepaMandate::create(FALSE)
+          $mandate = SepaMandate::create(FALSE)
             ->addValue('creditor_id', NULL)
             ->addValue('type', 'OOFF')
             ->addValue('iban', $registration->getSubmittedValue('payment_method_sepa_iban'))

@@ -161,7 +161,7 @@ abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase impl
   }
 
   /**
-   * @phpstan-return list<array<string, mixed>>
+   * @phpstan-return list<array{id: int, name: string}>
    *   A list of price fields added to the event.
    */
   public function addPriceFields(int $eventId): array {
@@ -174,6 +174,7 @@ abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase impl
       ->execute()
       ->single();
 
+    /** @phpstan-var array{id: int, name: string} $optionsPriceField */
     $optionsPriceField = \Civi\Api4\PriceField::create(TRUE)
       ->addValue('price_set_id', $priceSet['id'])
       ->addValue('name', 'test_price_options_field')
@@ -196,6 +197,7 @@ abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase impl
       ->addValue('financial_type_id:name', 'Event Fee')
       ->execute();
 
+    /** @phpstan-var array{id: int, name: string} $amountPriceField */
     $amountPriceField = \Civi\Api4\PriceField::create(TRUE)
       ->addValue('price_set_id', $priceSet['id'])
       ->addValue('name', 'test_price_amount_field')
@@ -595,6 +597,7 @@ abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase impl
         'name' => 'Invited',
       ]
     );
+    self::assertIsArray($apiResult);
 
     if ($apiResult['count'] === 0) {
       $max_weight = (int) CRM_Core_DAO::singleValueQuery('SELECT MAX(weight) FROM civicrm_participant_status_type');
@@ -628,6 +631,7 @@ abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase impl
    */
   public function assertParticipantStatus($participant_id, $participant_status, $failure_msg): void {
     $participant = $this->traitCallAPISuccess('Participant', 'get', ['id' => $participant_id]);
+    self::assertIsArray($participant);
     self::assertGreaterThan(0, $participant['count'], $failure_msg . " (doesn't exist)");
     self::assertLessThan(2, $participant['count'], $failure_msg . ' (ambiguous)');
     $participant = reset($participant['values']);
@@ -698,7 +702,11 @@ abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase impl
     }
   }
 
-  public function assertGetFormPriceFields(&$fields, $priceFields): void {
+  /**
+   * @phpstan-param array<mixed> $fields
+   * @phpstan-param list<array{id: int, name: string}> $priceFields
+   */
+  public function assertGetFormPriceFields(array &$fields, array $priceFields): void {
     foreach ($priceFields as $priceField) {
       $formFieldName = 'price_' . $priceField['name'];
       self::assertArrayHasKey(

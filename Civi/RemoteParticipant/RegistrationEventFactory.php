@@ -104,9 +104,13 @@ final class RegistrationEventFactory {
       if (NULL !== $participantNo && array_key_exists($fieldKey, $submissionData)) {
         // @phpstan-ignore method.deprecated
         $entityNames = (array) ($fieldSpec['entity_name'] ?? $profile->getFieldEntities($fieldKey));
-        $entityFieldName = $fieldSpec['entity_field_name'] ?? $fieldKey;
-        $value = isset($fieldSpec['value_callback'])
-          ? $fieldSpec['value_callback']($submissionData[$fieldKey], $submissionData)
+        $entityFieldName = $fieldSpec['entity_field_name'] ?? NULL;
+        if (!is_string($entityFieldName)) {
+          $entityFieldName = $fieldKey;
+        }
+        $valueCallback = $fieldSpec['value_callback'] ?? NULL;
+        $value = is_callable($valueCallback)
+          ? $valueCallback($submissionData[$fieldKey], $submissionData)
           : $submissionData[$fieldKey];
 
         if ('File' === $fieldSpec['type'] && NULL !== $value) {

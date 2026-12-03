@@ -73,7 +73,7 @@ class ValidateEvent extends RemoteEvent {
   }
 
   /**
-   * @phpstan-return list<string>
+   * @phpstan-return list<array{string, string}>
    *   $validation error list (reference!)
    */
   public function &modifyValidationErrors() {
@@ -81,8 +81,10 @@ class ValidateEvent extends RemoteEvent {
   }
 
   public function getAdditionalParticipantsCount(): int {
+    $additionalKeys = preg_grep('#^additional_([0-9]+)(_|$)#', array_keys($this->getSubmission()));
+
     return array_reduce(
-      preg_grep('#^additional_([0-9]+)(_|$)#', array_keys($this->getSubmission())),
+      FALSE === $additionalKeys ? [] : $additionalKeys,
       function(int $carry, string $item) {
         $currentCount = (int) preg_filter('#^additional_([0-9]+)(.*?)$#', '$1', $item);
         return max($carry, $currentCount);
@@ -93,6 +95,9 @@ class ValidateEvent extends RemoteEvent {
 
   public function getRequestedParticipantCount(int $additionalParticipantsCount): int {
     $event = $this->getEvent();
+    if (NULL === $event) {
+      return 0;
+    }
     $submission = $this->getSubmission();
     $priceFields = PriceFieldUtil::getPriceFields($event);
     $maxRequestedParticipantCounts = [];
@@ -106,17 +111,24 @@ class ValidateEvent extends RemoteEvent {
       $priceFieldValues = PriceFieldUtil::getPriceFieldValues($priceField['price_field.id']);
       $priceFieldValueId = $priceField['price_field.is_enter_qty']
         ? array_key_first($priceFieldValues)
-        : (int) $submission[$fieldName];
+        : self::toNullableInt($submission[$fieldName] ?? NULL);
+      if (NULL === $priceFieldValueId) {
+        continue;
+      }
 
       // For each participant (initial and additional), use the maximum count of participants in price fields to be used
       // for this registration.
       $maxRequestedParticipantCounts[$participantNo] = max(
-        $priceFieldValues[$priceFieldValueId]['count'] ?? 1,
-        $maxRequestedParticipantCounts[$participantNo]
+        self::toNullableInt($priceFieldValues[$priceFieldValueId]['count'] ?? NULL) ?? 1,
+        $maxRequestedParticipantCounts[$participantNo] ?? 0
       );
     }
 
     return array_sum($maxRequestedParticipantCounts);
+  }
+
+  private static function toNullableInt(mixed $value): ?int {
+    return is_numeric($value) ? (int) $value : NULL;
   }
 
 }
