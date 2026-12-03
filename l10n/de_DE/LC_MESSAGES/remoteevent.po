@@ -71,6 +71,7 @@ msgstr "Workshops"
 
 #: CRM/Remoteevent/DAO/Session.php
 #: CRM/Remoteevent/Form/Search/SessionParticipantSearch.php
+#: managed/OptionGroup_session_type.mgd.php
 msgid "Session"
 msgstr "Workshop"
 
@@ -141,6 +142,7 @@ msgid "Session category"
 msgstr "Workshop-Kategorie"
 
 #: CRM/Remoteevent/DAO/Session.php CRM/Remoteevent/Form/Session.php
+#: managed/OptionGroup_session_type.mgd.php
 msgid "Session Type"
 msgstr "Workshop-Art"
 
@@ -193,6 +195,7 @@ msgstr "Mehrere übereinstimmende EventLocation-Kontaktarten gefunden!"
 
 #: CRM/Remoteevent/EventLocation.php CRM/Remoteevent/Form/EventLocation.php
 #: CRM/Remoteevent/UI.php
+#: managed/CustomGroup_event_alternative_location.mgd.php
 msgid "Event Location"
 msgstr "Veranstaltungsort"
 
@@ -547,10 +550,12 @@ msgid "Allowed Registration Profiles for Updates"
 msgstr "Updateprofile"
 
 #: CRM/Remoteevent/Form/RegistrationConfig.php
+#: managed/CustomGroup_event_remote_registration.mgd.php
 msgid "Allow registering additional participants on waiting list"
 msgstr "Anmeldung zusätzlicher Teilnehmer*innen zur Warteliste erlauben"
 
 #: CRM/Remoteevent/Form/RegistrationConfig.php
+#: managed/CustomGroup_event_remote_registration.mgd.php
 msgid "Registration Profile for Additional Participants"
 msgstr "Anmeldeprofil für zusätzliche Teilnehmer*innen"
 
@@ -567,6 +572,7 @@ msgid "Update Contact Matching (XCM)"
 msgstr "Kontaktabgleich (XCM) für Aktualisierungen"
 
 #: CRM/Remoteevent/Form/RegistrationConfig.php
+#: managed/CustomGroup_event_remote_registration.mgd.php
 msgid "Require user account for registration?"
 msgstr "Benutzerkonto für Registrierung erforderlich?"
 
@@ -575,6 +581,7 @@ msgid "Use Custom Event Location?"
 msgstr "Alternativen Veranstaltungsort verwenden?"
 
 #: CRM/Remoteevent/Form/RegistrationConfig.php
+#: managed/CustomGroup_event_remote_registration.mgd.php
 msgid "External Identifier"
 msgstr "Externe Identifikation"
 
@@ -583,6 +590,12 @@ msgid "Use a confirmation screen?"
 msgstr "Eine Bestätigungsseite verwenden?"
 
 #: CRM/Remoteevent/Form/RegistrationConfig.php
+#: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Skip confirmation for forms without fields"
+msgstr "Überspringe Bestätigung für Formulare ohne Felder"
+
+#: CRM/Remoteevent/Form/RegistrationConfig.php
+#: managed/CustomGroup_event_remote_registration.mgd.php
 msgid "Disable native CiviCRM Online Registration"
 msgstr "CiviCRM Standard-Online-Anmeldung deaktivieren?"
 
@@ -595,14 +608,17 @@ msgid "Mailing Lists Available for Subscription"
 msgstr "Zur Anmeldung verfügbare Mailinglisten"
 
 #: CRM/Remoteevent/Form/RegistrationConfig.php
+#: managed/CustomGroup_event_remote_registration.mgd.php
 msgid "Double Opt-in for Mailing List Subscriptions?"
 msgstr "Double-Opt-in für Anmeldungen zu Mailinglisten?"
 
 #: CRM/Remoteevent/Form/RegistrationConfig.php
+#: managed/CustomGroup_event_remote_registration.mgd.php
 msgid "Subject for Double Opt-in Email"
 msgstr "Betreff für Double-Opt-in E-Mail"
 
 #: CRM/Remoteevent/Form/RegistrationConfig.php
+#: managed/CustomGroup_event_remote_registration.mgd.php
 msgid "Text for Double Opt-in Email"
 msgstr "Text für Double-Opt-in E-Mail"
 
@@ -615,6 +631,7 @@ msgid "Terms and Conditions"
 msgstr "Anmeldebedingungen"
 
 #: CRM/Remoteevent/Form/RegistrationConfig.php
+#: managed/CustomGroup_event_remote_registration.mgd.php
 msgid "Label for Mailing List Subscriptions"
 msgstr "Bezeichner für Anmeldung zu Mailinglisten"
 
@@ -1044,6 +1061,7 @@ msgid "Additional participant %1: %2"
 msgstr "Zusätzliche/r Teilnehmer*in %1: %2"
 
 #: CRM/Remoteevent/Registration.php
+#: managed/CustomGroup_event_remote_registration.mgd.php
 msgid "General Terms and Conditions"
 msgstr "Teilnahmebedingungen"
 
@@ -1220,10 +1238,6 @@ msgstr "Onlineanmeldung (CiviRemote)"
 #: CRM/Remoteevent/UI.php
 msgid "Online Registration (CiviCRM)"
 msgstr "Online Anmeldung (CiviCRM)"
-
-#: CRM/Remoteevent/Upgrader.php
-msgid "Invited"
-msgstr "Eingeladen"
 
 #: Civi/RemoteEvent/Actions/SpawnEvent.php
 msgid "Event Template ID"
@@ -1497,6 +1511,66 @@ msgstr "Workshop gelöscht"
 msgid "Do you really want to delete session [%1]?"
 msgstr "Möchten Sie Workshop [%1] wirklich löschen?"
 
+#: managed/CustomGroup_event_alternative_location.mgd.php
+msgid "Location Contact"
+msgstr "Kontakt für Veranstaltungsort"
+
+#: managed/CustomGroup_event_alternative_location.mgd.php
+msgid "Additional Information"
+msgstr "Zusätzliche Informationen"
+
+#: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Remote Registration"
+msgstr "Remote-Anmeldung"
+
+#: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Remote Registration Enabled?"
+msgstr "Remote-Anmeldung aktiviert?"
+
+#: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Registration per Invitation"
+msgstr ""
+
+#: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Use Custom Event Location"
+msgstr "Alternativen Veranstaltungsort verwenden"
+
+#: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Default Profile"
+msgstr "Standardprofil"
+
+#: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Allowed Profiles"
+msgstr "Erlaubte Profile"
+
+#: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Registration XCM Profile for Additional Participants"
+msgstr "Anmelde-XCM-Profil für zusätzliche Teilnehmer*innen"
+
+#: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Default Update Profile"
+msgstr "Standardaktualisierungsprofil"
+
+#: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Allowed Update Profiles"
+msgstr "Erlaubte Aktualisierungsprofile"
+
+#: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Registration Suspended"
+msgstr "Anmeldung ausgesetzt"
+
+#: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Registration XCM Profile"
+msgstr "Anmelde-XCM-Profil"
+
+#: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Registration Update XCM Profile"
+msgstr "XCM-Profil für Aktualisierung"
+
+#: managed/CustomGroup_event_remote_registration.mgd.php
+msgid "Mailing Lists Available for Subscriptions"
+msgstr "Zur Anmeldung verfügbare Mailinglisten"
+
 #: managed/CustomGroup_remote_event_mailing_list.mgd.php
 msgid "Group Contact"
 msgstr "Gruppenkontakt"
@@ -1504,6 +1578,159 @@ msgstr "Gruppenkontakt"
 #: managed/CustomGroup_remote_event_mailing_list.mgd.php
 msgid "Remote Event Mailing List"
 msgstr "Remote Event Mailing List"
+
+#: managed/OptionGroup_remote_contact_roles.mgd.php
+msgid "RemoteEvent User"
+msgstr ""
+
+#: managed/OptionGroup_remote_contact_roles.mgd.php
+msgid "Contact is allowed to self-register for remote events"
+msgstr ""
+
+#: managed/OptionGroup_remote_contact_roles.mgd.php
+msgid "RemoteEvent Participant"
+msgstr ""
+
+#: managed/OptionGroup_remote_contact_roles.mgd.php
+msgid "Contact is registered to a remote event"
+msgstr ""
+
+#: managed/OptionGroup_remote_contact_roles.mgd.php
+msgid "RemoteEvent Coordinator"
+msgstr ""
+
+#: managed/OptionGroup_remote_contact_roles.mgd.php
+msgid "Contact is a remote event coordinator"
+msgstr ""
+
+#: managed/OptionGroup_remote_contact_roles.mgd.php
+msgid "RemoteEvent Participant Coordinator"
+msgstr ""
+
+#: managed/OptionGroup_remote_registration_profiles.mgd.php
+msgid "Remote Registration Profiles"
+msgstr "Remote-Anmeldeprofile"
+
+#: managed/OptionGroup_remote_registration_profiles.mgd.php
+msgid "Email only"
+msgstr "Nur E-Mail"
+
+#: managed/OptionGroup_remote_registration_profiles.mgd.php
+msgid "One-Click"
+msgstr "Ein-Klick"
+
+#: managed/OptionGroup_remote_registration_profiles.mgd.php
+msgid ""
+"Requires the contact to be identified via remote_contact_id rather than "
+"provide contact data"
+msgstr ""
+"Erfordert, dass der Kontakt via remote_contact_id identifiziert wird, statt "
+"Kontaktdaten anzugeben"
+
+#: managed/OptionGroup_remote_registration_profiles.mgd.php
+msgid "Email and Name"
+msgstr "E-Mail und Name"
+
+#: managed/OptionGroup_remote_registration_profiles.mgd.php
+msgid "Email, prefix, title, first and last name"
+msgstr "E-Mail, Präfix, Titel, Vorname und Nachname"
+
+#: managed/OptionGroup_remote_registration_profiles.mgd.php
+msgid "Full (full name/email/address/phone)"
+msgstr "Vollständig (vollständiger Name/E-Mail/Adresse/Telefon)"
+
+#: managed/OptionGroup_remote_registration_profiles.mgd.php
+msgid "Email, prefix, title, first name, last name, postal address and phone"
+msgstr "E-Mail, Präfix, Titel, Vorname, Nachname, Adresse und Telefonnummer"
+
+#: managed/OptionGroup_remote_registration_profiles.mgd.php
+msgid "Full + Organisation + Billing"
+msgstr "Vollständig + Organisation + Rechnung"
+
+#: managed/OptionGroup_remote_registration_profiles.mgd.php
+msgid ""
+"Email, prefix, title, first name, last name, postal address and phone + "
+"organisation details + billing address"
+msgstr ""
+"E-Mail, Präfix, Titel, Vorname, Nachname, Postadresse und Telefon + "
+"Organisationsdetails + Rechnungsadresse"
+
+#: managed/OptionGroup_session_category.mgd.php
+msgid "Category or track of your session"
+msgstr "Kategorie oder Spur Ihrer Sitzung"
+
+#: managed/OptionGroup_session_category.mgd.php
+msgid "Can be used to distinguish session tracks"
+msgstr "Kann verwendet werden um Veranstaltungsspuren zu unterscheiden"
+
+#: managed/OptionGroup_session_category.mgd.php
+msgid "Blue Track"
+msgstr "Blaue Spur"
+
+#: managed/OptionGroup_session_category.mgd.php
+msgid "Green Track"
+msgstr "Grüne Spur"
+
+#: managed/OptionGroup_session_category.mgd.php
+msgid "Red Track"
+msgstr "Rote Spur"
+
+#: managed/OptionGroup_session_category.mgd.php
+msgid "Pink Track"
+msgstr "Pinke Spur"
+
+#: managed/OptionGroup_session_slot.mgd.php
+msgid "Slots for event sessions"
+msgstr "Zeitfenster für Veranstaltungssitzungen"
+
+#: managed/OptionGroup_session_slot.mgd.php
+msgid "Event sessions can be grouped by these slots"
+msgstr ""
+"Veranstaltungssitzungen können nach diesen Zeitfenstern gruppiert werden"
+
+#: managed/OptionGroup_session_slot.mgd.php
+msgid "Morning Slot"
+msgstr "Vormittagszeitfenster"
+
+#: managed/OptionGroup_session_slot.mgd.php
+msgid "Pre-Lunch Slot"
+msgstr "Zeitfenster vor Mittagessen"
+
+#: managed/OptionGroup_session_slot.mgd.php
+msgid "Post-Lunch Slot"
+msgstr "Zeitfenster nach Mittagessen"
+
+#: managed/OptionGroup_session_slot.mgd.php
+msgid "Afternoon Slot"
+msgstr "Nachmittagszeitfenster"
+
+#: managed/OptionGroup_session_slot.mgd.php
+msgid "Closing Slot"
+msgstr "Abschlusszeitfenster"
+
+#: managed/OptionGroup_session_type.mgd.php
+msgid "Defines the type of the session"
+msgstr "Bestimmt die Art der Sitzung"
+
+#: managed/OptionGroup_session_type.mgd.php
+msgid "Workshop"
+msgstr "Workshop"
+
+#: managed/OptionGroup_session_type.mgd.php
+msgid "Talk"
+msgstr "Vortrag"
+
+#: managed/OptionGroup_session_type.mgd.php
+msgid "Keynote"
+msgstr "Keynote"
+
+#: managed/OptionGroup_session_type.mgd.php
+msgid "Presentation"
+msgstr "Präsentation"
+
+#: managed/ParticipantStatusType_Invited.mgd.php
+msgid "Invited"
+msgstr "Eingeladen"
 
 #: remoteevent.php
 msgid "CiviRemote Event: List public events"
