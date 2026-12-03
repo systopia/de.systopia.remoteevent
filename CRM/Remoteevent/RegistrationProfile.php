@@ -19,6 +19,7 @@ use Civi\RemoteParticipant\Event\Util\PaymentMethodUtil;
 use Civi\RemoteParticipant\Event\Util\ParticipantFormEventUtil;
 use CRM_Remoteevent_ExtensionUtil as E;
 
+use Civi\Api4\Contact;
 use Civi\Api4\Participant;
 use Civi\Api4\PriceFieldValue;
 use Civi\RemoteParticipant\Event\GetParticipantFormEventBase as GetParticipantFormEventBase;
@@ -1122,7 +1123,7 @@ abstract class CRM_Remoteevent_RegistrationProfile {
         $contact_fields['state_province'] = 'state_province';
       }
       try {
-        $contact_data = \Civi\Api4\Contact::get(FALSE)
+        $contact_data = Contact::get(FALSE)
           ->setSelect(array_keys($contact_fields))
           ->addWhere('id', '=', $contact_id)
           ->execute()

@@ -15,10 +15,17 @@
 
 declare(strict_types = 1);
 
+use Civi\Api4\Event;
+use Civi\Api4\PriceField;
+use Civi\Api4\PriceFieldValue;
+use Civi\Api4\PriceSet;
+use Civi\Api4\PriceSetEntity;
+use Civi\Test;
 use Civi\Test\Api3TestTrait;
 use Civi\Test\HeadlessInterface;
 use Civi\Core\HookInterface;
 use Civi\Test\TransactionalInterface;
+use PHPUnit\Framework\TestCase;
 
 use CRM_Remoteevent_ExtensionUtil as E;
 
@@ -28,7 +35,7 @@ use CRM_Remoteevent_ExtensionUtil as E;
  * @group headless
  */
 // @phpcs:ignore Generic.NamingConventions.AbstractClassNamePrefix.Missing
-abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase implements
+abstract class CRM_Remoteevent_TestBase extends TestCase implements
     HeadlessInterface,
     HookInterface,
     TransactionalInterface {
@@ -45,7 +52,7 @@ abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase impl
   public function setUpHeadless() {
     // Civi\Test has many helpers, like install(), uninstall(), sql(), and sqlFile().
     // See: https://docs.civicrm.org/dev/en/latest/testing/phpunit/#civitest
-    return \Civi\Test::headless()
+    return Test::headless()
       ->install(['de.systopia.xcm'])
       ->install(['de.systopia.identitytracker'])
       ->install(['de.systopia.remotetools'])
@@ -167,7 +174,7 @@ abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase impl
   public function addPriceFields(int $eventId): array {
     $priceFields = [];
 
-    $priceSet = \Civi\Api4\PriceSet::create(TRUE)
+    $priceSet = PriceSet::create(TRUE)
       ->addValue('title', 'Test Price Set')
       ->addValue('extends:name', ['CiviEvent'])
       ->addValue('name', 'test_price_set')
@@ -175,7 +182,7 @@ abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase impl
       ->single();
 
     /** @phpstan-var array{id: int, name: string} $optionsPriceField */
-    $optionsPriceField = \Civi\Api4\PriceField::create(TRUE)
+    $optionsPriceField = PriceField::create(TRUE)
       ->addValue('price_set_id', $priceSet['id'])
       ->addValue('name', 'test_price_options_field')
       ->addValue('label', 'Test Price Options Field')
@@ -183,14 +190,14 @@ abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase impl
       ->execute()
       ->single();
     $priceFields[] = $optionsPriceField;
-    $priceFieldValueRegular = \Civi\Api4\PriceFieldValue::create(TRUE)
+    $priceFieldValueRegular = PriceFieldValue::create(TRUE)
       ->addValue('label', 'Regular Fee')
       ->addValue('amount', 20)
         // price_field_id.name does not seem to be accepted, so use the actual ID.
       ->addValue('price_field_id', $optionsPriceField['id'])
       ->addValue('financial_type_id:name', 'Event Fee')
       ->execute();
-    $priceFieldValueDiscount = \Civi\Api4\PriceFieldValue::create(TRUE)
+    $priceFieldValueDiscount = PriceFieldValue::create(TRUE)
       ->addValue('label', 'Discount Fee')
       ->addValue('amount', 10)
       ->addValue('price_field_id', $optionsPriceField['id'])
@@ -198,7 +205,7 @@ abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase impl
       ->execute();
 
     /** @phpstan-var array{id: int, name: string} $amountPriceField */
-    $amountPriceField = \Civi\Api4\PriceField::create(TRUE)
+    $amountPriceField = PriceField::create(TRUE)
       ->addValue('price_set_id', $priceSet['id'])
       ->addValue('name', 'test_price_amount_field')
       ->addValue('label', 'Test Price Amount Field')
@@ -206,7 +213,7 @@ abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase impl
       ->addValue('is_enter_qty', TRUE)
       ->execute()
       ->single();
-    $priceFieldValueAmount = \Civi\Api4\PriceFieldValue::create(TRUE)
+    $priceFieldValueAmount = PriceFieldValue::create(TRUE)
       ->addValue('label', 'Amount of Stuff')
       ->addValue('amount', 25)
       ->addValue('price_field_id', $amountPriceField['id'])
@@ -215,7 +222,7 @@ abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase impl
     $priceFields[] = $amountPriceField;
 
     // Make the event monetary and assign a financial type.
-    \Civi\Api4\Event::update(TRUE)
+    Event::update(TRUE)
       ->addValue('is_monetary', TRUE)
       ->addValue('financial_type_id:name', 'Event Fee')
       ->addValue('fee_label', 'Test Fee Label')
@@ -224,7 +231,7 @@ abstract class CRM_Remoteevent_TestBase extends \PHPUnit\Framework\TestCase impl
       ->execute();
 
     // Assign the price set to the event.
-    \Civi\Api4\PriceSetEntity::create(TRUE)
+    PriceSetEntity::create(TRUE)
       ->addValue('entity_table', 'civicrm_event')
       ->addValue('entity_id', $eventId)
       ->addValue('price_set_id', $priceSet['id'])

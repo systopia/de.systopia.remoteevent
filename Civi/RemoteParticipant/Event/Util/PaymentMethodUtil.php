@@ -19,6 +19,7 @@ declare(strict_types = 1);
 
 namespace Civi\RemoteParticipant\Event\Util;
 
+use Civi\Api4\Extension;
 use CRM_Remoteevent_Localisation;
 
 class PaymentMethodUtil {
@@ -129,7 +130,7 @@ class PaymentMethodUtil {
   }
 
   public static function civiSepaEnabled(): bool {
-    return (bool) \Civi\Api4\Extension::get(TRUE)
+    return (bool) Extension::get(TRUE)
       ->addWhere('key', '=', 'org.project60.sepa')
       ->addWhere('status', '=', 'installed')
       ->execute()

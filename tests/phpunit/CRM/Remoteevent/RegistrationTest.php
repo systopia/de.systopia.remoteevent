@@ -15,6 +15,7 @@
 
 declare(strict_types = 1);
 
+use Civi\Api4\LineItem;
 use DMS\PHPUnitExtensions\ArraySubset\ArraySubsetAsserts;
 
 use CRM_Remoteevent_ExtensionUtil as E;
@@ -190,7 +191,7 @@ class CRM_Remoteevent_RegistrationTest extends CRM_Remoteevent_TestBase {
     $this->assertAPISuccess($registration, 'Registration with price fields failed');
 
     /** @phpstan-var list<array<string, mixed>> $lineItems */
-    $lineItems = \Civi\Api4\LineItem::get(TRUE)
+    $lineItems = LineItem::get(TRUE)
       ->addSelect('participant.contact_id', 'price_field_id', 'price_field_value_id', 'qty')
       ->addJoin('Participant AS participant', 'INNER', ['participant.id', '=', 'entity_id'])
       ->addWhere('entity_table', '=', 'civicrm_participant')
